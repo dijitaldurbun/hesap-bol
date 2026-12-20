@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Hesap Böl</title>
+<meta name="claude:search" content="Arkadaşlarla ortak masrafları bölüşmek için telefona uygun bir hesap bölüşme uygulaması. Grup kurulur, kişiler eklenir, kim ne ödediyse girilir; uygulama herkesin bakiyesini ve en az transferle kim kime ne kadar ödeyeceğini hesaplar. Koyu mor zemin, pembe vurgular ve alt sekme çubuğuyla bir mobil uygulama gibi görünür; Splitwise türü bir masraf paylaşım aracıdır.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a0f1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hesap Böl">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a0f1f'/%3E%3Cpath d='M32 12a20 20 0 1 0 20 20H32z' fill='%23ff8fa3'/%3E%3Cpath d='M36 8a20 20 0 0 1 20 20H36z' fill='%238f7aa8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--card:#26182d;--card2:#311f3a;--line:#3d2a47;--ink:#fff;--mute:#b9a9c9;--rose:#ff8fa3;--dusk:#8f7aa8;--good:#9ee6b8;--bad:#ff8fa3}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.05}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 0 calc(84px + env(safe-area-inset-bottom,0))}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+#grpBtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 4px;border-radius:22px;font-weight:600;font-size:17px;flex:1;text-align:left}
+#grpBtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grpBtn svg{flex:none}
+.ic{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--card)}
+.hero{margin:6px 16px 0;padding:22px 20px;border-radius:24px;background:linear-gradient(150deg,#3a1f44,#26182d);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#ff8fa355,transparent 70%)}
+.hero small{color:var(--mute);font-size:14px}
+.big{font:300 clamp(40px,12vw,56px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:4px 0 14px}
+.pie{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);gap:2px}
+.pie i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--mute)}
+.legend b{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px}
+main{flex:1;padding:18px 16px 0}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 10px}
+.sec h2{font-size:20px;font-weight:700}
+.sec span{color:var(--mute);font-size:14px}
+.list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--card);width:100%;text-align:left;min-height:64px}
+.av{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;font-weight:600;flex:none;color:#1a0f1f}
+.grow{flex:1;overflow:hidden}
+.grow b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow small{color:var(--mute);font-size:13px}
+.amt{font:500 17px "Inter Tight",sans-serif;white-space:nowrap;text-align:right}
+.amt small{display:block;font:400 12px Inter,sans-serif;color:var(--mute)}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.day{font-size:13px;color:var(--mute);margin:14px 4px 2px}
+.xfer{display:flex;align-items:center;gap:10px;padding:14px;border-radius:18px;background:var(--card2)}
+.xfer .arrow{color:var(--rose);flex:none}
+.xfer{flex-wrap:wrap}.xfer .grow{flex-basis:40%}.xfer .grow b{white-space:normal}.xfer .amt{font-size:20px}
+.xfer .tail{display:flex;align-items:center;margin-left:auto}
+.done{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);font-size:13px;color:var(--mute);margin-left:8px;flex:none}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:6px;position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0}
+.empty{text-align:center;padding:36px 20px;color:var(--mute)}
+.empty svg{margin-bottom:12px}
+.empty h3{color:var(--ink);font-size:22px;margin-bottom:8px}
+.btn{min-height:48px;padding:0 20px;border-radius:24px;background:var(--rose);color:#1a0f1f;font-weight:600}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#1a0f1fee;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0);z-index:5}
+nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;align-items:center;height:68px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);height:100%;justify-content:center}
+.tab[aria-selected=true]{color:var(--rose)}
+#fab{width:60px;height:60px;border-radius:30px;background:var(--rose);color:#1a0f1f;display:grid;place-items:center;margin:-26px auto 0;box-shadow:0 8px 24px #ff8fa355}
+.scrim{position:fixed;inset:0;background:#0009;z-index:10;display:none;align-items:flex-end;justify-content:center}
+.scrim.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0));max-height:92%;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.sheet,.toast{animation:none}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-size:22px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
+.field{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.money{font:300 40px "Inter Tight",sans-serif;padding:6px 14px;text-align:left}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px 0 6px;border-radius:22px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.chip .av{width:32px;height:32px;font-size:13px}
+.chip[aria-pressed=true]{border-color:var(--rose);background:#ff8fa322}
+.chip[aria-pressed=false] .av{opacity:.45}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+.acts{display:flex;gap:10px;margin-top:20px}
+.acts .btn{flex:1}
+.del{color:var(--rose);min-height:44px;margin-top:8px;width:100%}
+.pr{display:flex;gap:8px;align-items:center;margin-top:8px}
+.pr .field{flex:1}
+.x{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--mute);flex:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0));background:#fff;color:#1a0f1f;border-radius:24px;padding:6px 6px 6px 18px;display:none;align-items:center;gap:10px;z-index:20;max-width:calc(100% - 32px);font-size:15px;box-shadow:0 8px 30px #0007}
+.toast.on{display:flex}
+.toast button{min-height:40px;padding:0 14px;border-radius:20px;background:#1a0f1f;color:#fff;font-weight:600}
+.gl .row[aria-current=true]{outline:2px solid var(--rose)}
+.note{font-size:13px;color:var(--mute);text-align:center;margin:18px 0 4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button id="grpBtn" aria-label="Grup değiştir"><span id="grpName">Hesap Böl</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button class="ic" id="shareBtn" aria-label="Özeti kopyala"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
+  </header>
+  <section class="hero" id="hero" hidden>
+    <small>Toplam harcama</small>
+    <div class="big" id="total">₺0</div>
+    <div class="pie" id="pie"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <main id="main"></main>
+</div>
+<nav><div>
+  <button class="tab" data-v="exp" aria-selected="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Harcamalar</button>
+  <button class="tab" data-v="bal" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg>Hesaplaş</button>
+  <button id="fab" aria-label="Harcama ekle"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="tab" data-v="ppl" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/></svg>Kişiler</button>
+  <button class="tab" data-v="grp" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Gruplar</button>
+</div></nav>
+
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn">Geri al</button></div>
+
+<script>
+{
+const KEY='hesapbol.v1';
+const COLORS=['#ff8fa3','#8f7aa8','#9ee6b8','#ffd28f','#8fd3ff','#f5b3ff','#c9e88f','#ffb38f'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=k=>{const n=Math.abs(k)/100;return '₺'+n.toLocaleString('tr-TR',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
+const parseAmt=s=>{s=String(s).trim().replace(/\s|₺/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');const n=parseFloat(s);return isFinite(n)&&n>0?Math.round(n*100):0};
+const dayLabel=d=>{if(d===today())return 'Bugün';const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');if(d===ys)return 'Dün';const [a,b,c]=d.split('-').map(Number);return new Date(a,b-1,c).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})};
+
+let S={groups:[],cur:null};
+let view='exp';
+try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
+if(!Array.isArray(S.groups))S={groups:[],cur:null};
+
+const G=()=>S.groups.find(g=>g.id===S.cur)||S.groups[0]||null;
+const person=(g,id)=>g.people.find(p=>p.id===id);
+const color=(g,id)=>COLORS[Math.max(0,g.people.findIndex(p=>p.id===id))%COLORS.length];
+const ini=n=>esc((n||'?').trim().charAt(0).toLocaleUpperCase('tr-TR'));
+const av=(g,id)=>`<span class="av" style="background:${color(g,id)}">${ini(person(g,id)?.name)}</span>`;
+
+/* ---------- maths ---------- */
+function shares(e){const n=e.among.length;if(!n)return {};const base=Math.floor(e.amount/n);let r=e.amount-base*n;const o={};e.among.forEach(id=>{o[id]=base+(r-->0?1:0)});return o}
+function balances(g){const b={};g.people.forEach(p=>b[p.id]={paid:0,owed:0});
+  g.expenses.forEach(e=>{if(b[e.payer])b[e.payer].paid+=e.amount;const sh=shares(e);for(const id in sh)if(b[id])b[id].owed+=sh[id]});
+  (g.settled||[]).forEach(s=>{if(b[s.from])b[s.from].paid+=s.amount;if(b[s.to])b[s.to].owed+=s.amount});
+  return b}
+function settle(g){const b=balances(g);const cr=[],db=[];
+  for(const id in b){const v=b[id].paid-b[id].owed;if(v>0)cr.push([id,v]);else if(v<0)db.push([id,-v])}
+  cr.sort((a,c)=>c[1]-a[1]);db.sort((a,c)=>c[1]-a[1]);const out=[];let i=0,j=0;
+  while(i<db.length&&j<cr.length){const m=Math.min(db[i][1],cr[j][1]);if(m>0)out.push({from:db[i][0],to:cr[j][0],amount:m});db[i][1]-=m;cr[j][1]-=m;if(!db[i][1])i++;if(!cr[j][1])j++}
+  return out}
+
+/* ---------- storage ---------- */
+let db=null,uidDb=null,pend={};
+function save(gid){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(db&&uidDb&&gid){clearTimeout(pend[gid]);pend[gid]=setTimeout(()=>{const g=S.groups.find(x=>x.id===gid);const ref=db.doc('data/users/'+uidDb+'/'+gid);(g?ref.set(JSON.parse(JSON.stringify(g))):ref.delete()).catch(()=>{}).finally(()=>{delete pend[gid]})},500)}}
+function commit(gid){save(gid);render()}
+
+/* ---------- render ---------- */
+function render(){
+  const g=G();
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===view));
+  $('#grpName').textContent=g?g.name:'Hesap Böl';
+  $('#fab').hidden=false;
+  const m=$('#main');
+  if(!g||view==='grp'){$('#hero').hidden=true;m.innerHTML=groupsView();return}
+  hero(g);
+  m.innerHTML=view==='exp'?expView(g):view==='bal'?balView(g):pplView(g);
+}
+function hero(g){
+  const tot=g.expenses.reduce((s,e)=>s+e.amount,0);
+  $('#hero').hidden=!g.expenses.length;
+  $('#total').textContent=fmt(tot);
+  const paid={};g.expenses.forEach(e=>paid[e.payer]=(paid[e.payer]||0)+e.amount);
+  const ids=g.people.map(p=>p.id).filter(id=>paid[id]);
+  $('#pie').innerHTML=ids.map(id=>`<i style="width:${paid[id]/tot*100}%;background:${color(g,id)}"></i>`).join('');
+  $('#legend').innerHTML=ids.map(id=>`<span><b style="background:${color(g,id)}"></b>${esc(person(g,id).name)} ${fmt(paid[id])}</span>`).join('');
+}
+const emptyArt=`<svg width="120" height="96" viewBox="0 0 120 96"><ellipse cx="60" cy="88" rx="44" ry="6" fill="#0005"/><rect x="18" y="18" width="84" height="62" rx="12" fill="#311f3a"/><path d="M60 18v62" stroke="#1a0f1f" stroke-width="4" stroke-dasharray="6 5"/><circle cx="40" cy="49" r="13" fill="#ff8fa3"/><circle cx="80" cy="49" r="13" fill="#8f7aa8"/><path d="M34 49h12M74 49h12" stroke="#1a0f1f" stroke-width="3" stroke-linecap="round"/></svg>`;
+function groupsView(){
+  if(!S.groups.length)return `<div class="empty">${emptyArt}<h3>Masrafları adil bölüş</h3><p>Bir grup kur, arkadaşlarını ekle, kim ne ödediyse gir. Kimin kime ne kadar borçlu olduğunu ben hesaplarım.</p><div class="btns"><button class="btn" data-a="newGroup">Grup oluştur</button><button class="btn ghost" data-a="demo">Örnekle dene</button></div></div>`;
+  return `<div class="sec"><h2>Gruplar</h2><span>${S.groups.length} grup</span></div><ul class="list gl">${S.groups.map(g=>{const t=g.expenses.reduce((s,e)=>s+e.amount,0);return `<li><button class="row" data-a="pick" data-id="${g.id}" aria-current="${g.id===G()?.id}"><span class="av" style="background:#8f7aa8">${ini(g.name)}</span><span class="grow"><b>${esc(g.name)}</b><small>${g.people.length} kişi · ${g.expenses.length} harcama</small></span><span class="amt">${fmt(t)}</span></button></li>`}).join('')}</ul><div class="btns"><button class="btn" data-a="newGroup">Yeni grup</button><button class="btn ghost" data-a="editGroup">Bu grubu düzenle</button></div>`;
+}
+function expView(g){
+  if(g.people.length<2)return `<div class="empty">${emptyArt}<h3>Önce kişileri ekle</h3><p>Hesabı bölüşecek en az iki kişi gerekli.</p><div class="btns"><button class="btn" data-a="editGroup">Kişi ekle</button></div></div>`;
+  if(!g.expenses.length)return `<div class="empty">${emptyArt}<h3>Henüz harcama yok</h3><p>Aşağıdaki + düğmesiyle ilk harcamayı ekle.</p><div class="btns"><button class="btn" data-a="add">Harcama ekle</button></div></div>`;
+  const ex=[...g.expenses].sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);let last='',h='';
+  for(const e of ex){if(e.date!==last){h+=`<li class="day">${esc(dayLabel(e.date))}</li>`;last=e.date}
+    const p=person(g,e.payer);
+    h+=`<li><button class="row" data-a="edit" data-id="${e.id}">${av(g,e.payer)}<span class="grow"><b>${esc(e.desc)}</b><small>${esc(p?.name||'?')} ödedi · ${e.among.length===g.people.length?'herkes':e.among.length+' kişi'}</small></span><span class="amt">${fmt(e.amount)}<small>kişi ${fmt(Math.round(e.amount/e.among.length))}</small></span></button></li>`}
+  return `<div class="sec"><h2>Harcamalar</h2><span>${g.expenses.length} kayıt</span></div><ul class="list">${h}</ul>`;
+}
+function balView(g){
+  const b=balances(g),tr=settle(g);
+  const max=Math.max(1,...g.people.map(p=>Math.abs(b[p.id].paid-b[p.id].owed)));
+  let h=`<div class="sec"><h2>Kim kime ödeyecek</h2><span>${tr.length?tr.length+' transfer':''}</span></div>`;
+  h+=tr.length?`<ul class="list">${tr.map((t,i)=>`<li class="xfer">${av(g,t.from)}<svg class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>${av(g,t.to)}<span class="grow"><b>${esc(person(g,t.from).name)} → ${esc(person(g,t.to).name)}</b></span><span class="tail"><span class="amt">${fmt(t.amount)}</span><button class="done" data-a="paid" data-i="${i}">Ödendi</button></span></li>`).join('')}</ul>`
+    :`<div class="empty" style="padding:20px"><h3>Herkes ödeşti</h3><p>Şu an kimsenin kimseye borcu yok.</p></div>`;
+  h+=`<div class="sec" style="margin-top:22px"><h2>Bakiyeler</h2><span>ödenen − payı</span></div><ul class="list">`+g.people.map(p=>{const x=b[p.id],v=x.paid-x.owed,w=Math.abs(v)/max*50;
+    return `<li class="row" style="display:block">${''}<div style="display:flex;align-items:center;gap:12px">${av(g,p.id)}<span class="grow"><b>${esc(p.name)}</b><small>ödedi ${fmt(x.paid)} · payı ${fmt(x.owed)}</small></span><span class="amt ${v>0?'pos':v<0?'neg':''}">${v>0?'+':v<0?'−':''}${fmt(v)}<small>${v>0?'alacaklı':v<0?'borçlu':'ödeşti'}</small></span></div><div class="bar"><i style="left:${v>=0?50:50-w}%;width:${w}%;background:${v>=0?'var(--good)':'var(--bad)'}"></i></div></li>`}).join('')+`</ul>`;
+  if((g.settled||[]).length)h+=`<p class="note">${g.settled.length} ödeme kaydedildi · <button data-a="clearPaid" style="color:var(--rose);min-height:44px">sıfırla</button></p>`;
+  return h;
+}
+function pplView(g){
+  const b=balances(g);
+  return `<div class="sec"><h2>Kişiler</h2><span>${g.people.length} kişi</span></div><ul class="list">${g.people.map(p=>{const n=g.expenses.filter(e=>e.payer===p.id).length;return `<li class="row">${av(g,p.id)}<span class="grow"><b>${esc(p.name)}</b><small>${n} ödeme yaptı</small></span><span class="amt">${fmt(b[p.id].paid)}<small>toplam ödedi</small></span></li>`}).join('')}</ul><div class="btns"><button class="btn" data-a="editGroup">Kişileri düzenle</button></div>`;
+}
+
+/* ---------- sheets ---------- */
+let draft=null;
+const sheet=$('#sheet'),scrim=$('#scrim');
+function open(html){sheet.innerHTML='<div class="grab"></div>'+html;scrim.classList.add('on');setTimeout(()=>sheet.querySelector('input:not([type=hidden])')?.focus({preventScroll:true}),80)}
+function close(){scrim.classList.remove('on');draft=null;snap()}
+scrim.addEventListener('click',e=>{if(e.target===scrim)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&scrim.classList.contains('on'))close()});
+
+function expSheet(){
+  const g=G(),d=draft;
+  open(`<h3>${d.id?'Harcamayı düzenle':'Yeni harcama'}</h3>
+  <label for="fAmt">Tutar (₺)</label><input class="field money" id="fAmt" inputmode="decimal" placeholder="0" value="${esc(d.amt)}" autocomplete="off">
+  <label for="fDesc">Ne için?</label><input class="field" id="fDesc" placeholder="ör. Akşam yemeği" value="${esc(d.desc)}" maxlength="60" autocomplete="off">
+  <label>Kim ödedi?</label><div class="chips" id="fPayer">${g.people.map(p=>`<button class="chip" data-p="${p.id}" aria-pressed="${p.id===d.payer}">${av(g,p.id)}${esc(p.name)}</button>`).join('')}</div>
+  <label>Kimler arasında bölünsün?</label><div class="chips" id="fAmong">${g.people.map(p=>`<button class="chip" data-m="${p.id}" aria-pressed="${d.among.includes(p.id)}">${av(g,p.id)}${esc(p.name)}</button>`).join('')}</div>
+  <p class="hint" id="fHint"></p>
+  <label for="fDate">Tarih</label><input class="field" type="date" id="fDate" value="${esc(d.date)}">
+  <div class="acts"><button class="btn ghost" data-a="close">Vazgeç</button><button class="btn" data-a="saveExp">Kaydet</button></div>
+  ${d.id?'<button class="del" data-a="delExp">Harcamayı sil</button>':''}`);
+  hint();
+}
+function hint(){const h=$('#fHint');if(!h||!draft)return;const a=parseAmt(draft.amt),n=draft.among.length;h.textContent=!n?'En az bir kişi seç.':a?`Kişi başı ${fmt(Math.round(a/n))} · ${n} kişi`:`${n} kişi arasında eşit bölünecek`}
+sheet.addEventListener('input',e=>{if(!draft)return;const t=e.target;if(t.id==='fAmt')draft.amt=t.value;if(t.id==='fDesc')draft.desc=t.value;if(t.id==='fDate')draft.date=t.value;if(t.id==='gName')draft.name=t.value;if(t.dataset.pi!=null)draft.people[+t.dataset.pi].name=t.value;hint();snap()});
+
+function groupSheet(isNew){
+  const g=G();
+  draft=draft||(isNew?{kind:'grp',isNew:true,name:'',people:[{id:uid(),name:''},{id:uid(),name:''}]}:{kind:'grp',isNew:false,name:g.name,people:g.people.map(p=>({...p}))});
+  open(`<h3>${draft.isNew?'Yeni grup':'Grubu düzenle'}</h3>
+  <label for="gName">Grup adı</label><input class="field" id="gName" placeholder="ör. Kapadokya tatili" value="${esc(draft.name)}" maxlength="40">
+  <label>Kişiler</label><div id="pl">${draft.people.map((p,i)=>`<div class="pr"><span class="av" style="background:${COLORS[i%COLORS.length]}">${ini(p.name)}</span><input class="field" id="p_${p.id}" data-pi="${i}" placeholder="İsim" value="${esc(p.name)}" maxlength="24"><button class="x" data-a="rmP" data-i="${i}" aria-label="Kişiyi çıkar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('')}</div>
+  <button class="btn ghost" style="margin-top:10px;width:100%" data-a="addP">+ Kişi ekle</button>
+  <p class="hint" id="gHint"></p>
+  <div class="acts"><button class="btn ghost" data-a="close">Vazgeç</button><button class="btn" data-a="saveGrp">Kaydet</button></div>
+  ${draft.isNew?'':'<button class="del" data-a="delGrp">Grubu sil</button>'}`);
+}
+
+/* ---------- toast / undo ---------- */
+let undo=null,tt;
+function toast(msg,fn){$('#toastMsg').textContent=msg;undo=fn;$('#toastBtn').hidden=!fn;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('#toast').classList.remove('on');undo=null},5000)}
+$('#toastBtn').addEventListener('click',()=>{if(undo)undo();undo=null;$('#toast').classList.remove('on')});
+
+/* ---------- actions ---------- */
+const A={
+  newGroup(){draft=null;groupSheet(true)},
+  editGroup(){if(!G())return A.newGroup();draft=null;groupSheet(false)},
+  pick(el){S.cur=el.dataset.id;view='exp';commit()},
+  demo(){const ids=['a','b','c','d'].map(()=>uid());const [a,b,c,d]=ids;const t=today();const dd=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+    const g={id:uid(),name:'Kapadokya tatili (örnek)',people:[{id:a,name:'Ayşe'},{id:b,name:'Can'},{id:c,name:'Deniz'},{id:d,name:'Ece'}],settled:[],expenses:[
+      {id:uid(),desc:'Otel (2 gece)',amount:640000,payer:a,among:ids,date:dd(2),ts:1},
+      {id:uid(),desc:'Balon turu',amount:1120000,payer:b,among:ids,date:dd(1),ts:2},
+      {id:uid(),desc:'Benzin',amount:185000,payer:c,among:ids,date:dd(1),ts:3},
+      {id:uid(),desc:'Testi kebabı',amount:248000,payer:d,among:ids,date:t,ts:4},
+      {id:uid(),desc:'Müze girişi',amount:90000,payer:a,among:[a,b,c],date:t,ts:5}]};
+    S.groups.push(g);S.cur=g.id;view='exp';commit(g.id)},
+  add(){const g=G();if(!g)return A.newGroup();if(g.people.length<2)return A.editGroup();draft={kind:'exp',amt:'',desc:'',payer:g.people[0].id,among:g.people.map(p=>p.id),date:today()};expSheet();snap()},
+  edit(el){const g=G(),e=g.expenses.find(x=>x.id===el.dataset.id);if(!e)return;draft={kind:'exp',id:e.id,amt:(e.amount/100).toLocaleString('tr-TR',{maximumFractionDigits:2,useGrouping:false}),desc:e.desc,payer:e.payer,among:[...e.among],date:e.date};expSheet()},
+  saveExp(){const g=G(),d=draft,a=parseAmt(d.amt);
+    if(!a){$('#fAmt').focus();$('#fHint').textContent='Geçerli bir tutar gir.';return}
+    if(!d.among.length){$('#fHint').textContent='En az bir kişi seç.';return}
+    const rec={id:d.id||uid(),desc:d.desc.trim()||'Harcama',amount:a,payer:d.payer,among:g.people.map(p=>p.id).filter(id=>d.among.includes(id)),date:d.date||today(),ts:Date.now()};
+    const i=g.expenses.findIndex(x=>x.id===rec.id);if(i>=0){rec.ts=g.expenses[i].ts;g.expenses[i]=rec}else g.expenses.push(rec);
+    close();view='exp';commit(g.id);toast(i>=0?'Harcama güncellendi':'Harcama eklendi')},
+  delExp(){const g=G(),i=g.expenses.findIndex(x=>x.id===draft.id);if(i<0)return;const [r]=g.expenses.splice(i,1);close();commit(g.id);toast('Harcama silindi',()=>{g.expenses.splice(i,0,r);commit(g.id)})},
+  addP(){draft.people.push({id:uid(),name:''});groupSheet();const ins=sheet.querySelectorAll('[data-pi]');ins[ins.length-1]?.focus()},
+  rmP(el){const i=+el.dataset.i,p=draft.people[i],g=G();
+    if(!draft.isNew&&g.expenses.some(e=>e.payer===p.id||e.among.includes(p.id))){$('#gHint').textContent=`${p.name||'Bu kişi'} harcamalarda geçtiği için çıkarılamaz. Önce o harcamaları düzenle.`;return}
+    draft.people.splice(i,1);groupSheet()},
+  saveGrp(){const d=draft,ppl=d.people.map(p=>({id:p.id,name:p.name.trim()})).filter(p=>p.name);
+    if(ppl.length<2){$('#gHint').textContent='En az iki kişinin ismini yaz.';return}
+    let g;if(d.isNew){g={id:uid(),name:d.name.trim()||'Yeni grup',people:ppl,expenses:[],settled:[]};S.groups.push(g);S.cur=g.id}
+    else{g=G();const keep=d.people.filter(p=>!p.name.trim()).map(p=>p.id).filter(id=>g.expenses.some(e=>e.payer===id||e.among.includes(id)));
+      if(keep.length){$('#gHint').textContent='Harcamalarda geçen bir kişinin ismi boş bırakılamaz.';return}
+      g.name=d.name.trim()||g.name;g.people=ppl}
+    close();view='exp';commit(g.id);toast(d.isNew?'Grup oluşturuldu':'Grup kaydedildi')},
+  delGrp(){const g=G(),i=S.groups.indexOf(g);S.groups.splice(i,1);S.cur=S.groups[0]?.id||null;close();view=S.groups.length?'exp':'grp';commit(g.id);toast('Grup silindi',()=>{S.groups.splice(i,0,g);S.cur=g.id;commit(g.id)})},
+  paid(el){const g=G(),t=settle(g)[+el.dataset.i];if(!t)return;g.settled=g.settled||[];const s={id:uid(),...t,date:today()};g.settled.push(s);commit(g.id);toast(`${person(g,t.from).name} → ${person(g,t.to).name} ödendi`,()=>{g.settled=g.settled.filter(x=>x.id!==s.id);commit(g.id)})},
+  clearPaid(){const g=G(),old=g.settled;g.settled=[];commit(g.id);toast('Ödemeler sıfırlandı',()=>{g.settled=old;commit(g.id)})},
+  close(){close()}
+};
+document.addEventListener('click',e=>{
+  const ch=e.target.closest('.chip');
+  if(ch&&draft?.kind==='exp'){if(ch.dataset.p){draft.payer=ch.dataset.p;sheet.querySelectorAll('[data-p]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.p===draft.payer))}
+    else{const id=ch.dataset.m,i=draft.among.indexOf(id);i>=0?draft.among.splice(i,1):draft.among.push(id);ch.setAttribute('aria-pressed',i<0)}hint();snap();return}
+  const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){A[b.dataset.a](b);return}
+  const t=e.target.closest('.tab');if(t){view=t.dataset.v;render();scrollTo(0,0)}
+});
+$('#fab').addEventListener('click',()=>A.add());
+$('#grpBtn').addEventListener('click',()=>{view='grp';render()});
+$('#shareBtn').addEventListener('click',async()=>{const g=G();if(!g||!g.expenses.length){toast('Paylaşılacak harcama yok');return}
+  const tot=g.expenses.reduce((s,e)=>s+e.amount,0),tr=settle(g);
+  const txt=`${g.name}\nToplam: ${fmt(tot)}\n\n`+(tr.length?tr.map(t=>`${person(g,t.from).name} → ${person(g,t.to).name}: ${fmt(t.amount)}`).join('\n'):'Herkes ödeşti')+'\n\nHesap Böl ile hesaplandı';
+  try{await navigator.clipboard.writeText(txt);toast('Özet kopyalandı, WhatsApp’a yapıştırabilirsin')}catch(err){toast('Kopyalanamadı')}});
+
+/* ---------- reload-safe drafts ---------- */
+function snap(){window.claude?.hot?.snapshot?.(()=>({draft,view}))}
+function start(d){if(d&&d.view)view=d.view;render();if(d&&d.draft&&G()){draft=d.draft;draft.kind==='exp'?expSheet():groupSheet()}}
+if(!S.groups.length)view='grp';
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+/* ---------- account sync (only inside Claude) ---------- */
+(async()=>{try{
+  if(!window.claude?.use)return;
+  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
+  const id=await u.id();if(!id)return;db=d;uidDb=id;let first=true;
+  db.collection('data/users/'+id).onSnapshot(sn=>{
+    if(sn.metadata?.fromCache)return;
+    const remote=sn.docs.map(x=>x.data()).filter(x=>x&&x.id&&Array.isArray(x.people));
+    const rIds=new Set(remote.map(r=>r.id));
+    if(first){first=false;S.groups.filter(g=>!rIds.has(g.id)).forEach(g=>save(g.id))}
+    const merged=remote.map(r=>{const l=S.groups.find(g=>g.id===r.id);return l&&pend[r.id]!==undefined?l:JSON.parse(JSON.stringify(r))}).filter(r=>!(pend[r.id]!==undefined&&!S.groups.some(g=>g.id===r.id)));
+    S.groups.forEach(g=>{if(!rIds.has(g.id))merged.push(g)});
+    S.groups=merged;if(!G())S.cur=S.groups[0]?.id||null;
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    if(!scrim.classList.contains('on'))render();
+  },()=>{});
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
